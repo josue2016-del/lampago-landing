@@ -2,7 +2,9 @@
 <html lang="pt-BR" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimal-ui" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#090A0D" />
   <title>Agência Lampago — Uma Agência Relacional</title>
   <meta name="description" content="Somos a ponte para trazer significado, clareza e estrutura para sua marca." />
 
@@ -69,6 +71,8 @@
       scroll-behavior: smooth;
       /* âncora dos links não fica escondida atrás da navbar fixa */
       scroll-padding-top: 5.5rem;
+      /* Remove tap highlight para experiência app-like em mobile */
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -409,7 +413,7 @@
           href="https://wa.me/5521936188867"
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/10 hover:border-amberGlow/40 text-xs sm:text-sm font-medium text-offwhite transition-[background-color,border-color]"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-4 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/10 hover:border-amberGlow/40 text-xs sm:text-sm font-medium text-offwhite transition-[background-color,border-color] min-h-[44px]"
         >
           <span class="w-2 h-2 rounded-full bg-amberGlow status-dot"></span>
           <span>Fale com Thais</span>
@@ -418,7 +422,7 @@
         <button
           id="mobile-menu-btn"
           type="button"
-          class="lg:hidden p-2.5 rounded-xl bg-surface border border-white/10 text-offwhite hover:border-amberGlow/40 focus:outline-none"
+          class="lg:hidden p-3 rounded-xl bg-surface border border-white/10 text-offwhite hover:border-amberGlow/40 focus:outline-none min-h-[44px]"
           aria-label="Abrir menu"
           aria-expanded="false"
         >
@@ -474,7 +478,7 @@
 
           <!-- CTA Principal exato -->
           <div class="reveal flex flex-wrap items-center gap-4" style="--delay: 240ms;">
-            <a href="#diagnostico" class="btn-amber px-8 py-4 rounded-2xl text-xs sm:text-sm tracking-[0.08em] uppercase inline-flex items-center justify-center gap-3">
+            <a href="#diagnostico" class="btn-amber px-8 py-4 rounded-2xl text-xs sm:text-sm tracking-[0.08em] uppercase inline-flex items-center justify-center gap-3 min-h-[44px]">
               <span>QUERO ATRAVESSAR A PONTE</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
