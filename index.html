@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agência Lampago — Uma Agência Relacional</title>
+  <meta name="description" content="Somos a ponte para trazer significado, clareza e estrutura para sua marca." />
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display Editorial) & Inter (Leitura) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090A0D',
+            surface: '#111319',
+            surfaceLight: '#171A23',
+            amberGlow: '#F59E0B',
+            amberBright: '#FBBF24',
+            offwhite: '#F4F4F6',
+            muted: '#9CA3AF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       Sistema de motion — Agência Lampago
+       Easing customizado, transform/opacity apenas (GPU),
+       tudo interrompível e com prefers-reduced-motion.
+       ============================================================ */
+    :root {
+      --bg: #090A0D;
+      --surface: #111319;
+      --surface-2: #171A23;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #F4F4F6;
+      --text-2: #9CA3AF;
+      --accent: #F59E0B;
+      --accent-2: #FBBF24;
+      /* ease-out forte para entrada / resposta */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      /* ease-in-out para movimento em tela */
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      /* curva de "material" (sheet/nav) */
+      --ease-material: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+      /* âncora dos links não fica escondida atrás da navbar fixa */
+      scroll-padding-top: 5.5rem;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: var(--bg);
+    }
+
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    /* Textura editorial — mantida, porém mais discreta */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.018;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Navbar sticky: permanece no topo; fica mais densa após rolar */
+    .nav-glass {
+      background: rgba(9, 10, 13, 0.82);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-bottom: 1px solid var(--line);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .nav-glass.nav-scrolled {
+      background: rgba(9, 10, 13, 0.94);
+      border-bottom-color: rgba(245, 158, 11, 0.14);
+      box-shadow: 0 8px 30px -18px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Scroll reveal — stagger via --delay */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition:
+        opacity 0.75s var(--ease-out),
+        transform 0.95s var(--ease-out);
+      transition-delay: var(--delay, 0ms);
+      will-change: transform, opacity;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Hero: cada palavra sobe por trás de uma máscara (orquestração) */
+    .hero-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.14em;
+      margin-bottom: -0.14em;
+    }
+
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translate3d(0, 120%, 0);
+      transition:
+        opacity 0.6s var(--ease-out),
+        transform 1.05s var(--ease-out);
+      transition-delay: var(--wd, 0ms);
+    }
+
+    .hero-title.is-ready .hero-word {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Ênfase sem gradient text: cor sólida + traço que se desenha */
+    .hero-accent {
+      position: relative;
+      color: var(--accent-2);
+    }
+
+    .hero-accent::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -0.04em;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.9s var(--ease-out) 0.55s;
+    }
+
+    .hero-title.is-ready .hero-accent::after { transform: scaleX(1); }
+
+    /* Botão âmbar: leve atração magnética + press feedback */
+    .btn-amber {
+      --mx: 0px;
+      --my: 0px;
+      --press: 1;
+      position: relative;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: var(--bg);
+      font-weight: 700;
+      transform: translate3d(var(--mx), var(--my), 0) scale(var(--press));
+      transition:
+        transform 0.14s var(--ease-out),
+        box-shadow 0.35s var(--ease-out);
+      will-change: transform;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-amber:hover {
+        box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.8);
+      }
+    }
+
+    .btn-amber:active { --press: 0.97; }
+
+    /* Cards: tilt 3D suave, sem glow colorido */
+    .service-card {
+      --rx: 0deg;
+      --ry: 0deg;
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+      transition:
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .service-card:hover {
+        border-color: rgba(245, 158, 11, 0.34);
+        background: var(--surface-2);
+        will-change: transform;
+      }
+    }
+
+    /* Cards também usam .reveal: o tilt precisa ganhar do transform:none do reveal.
+       Entrada dos cards é só opacity (stagger), sem translate, para não brigar com o tilt. */
+    .service-card.reveal,
+    .service-card.reveal.is-visible {
+      transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+      transition:
+        opacity 0.75s var(--ease-out),
+        border-color 0.3s ease,
+        background-color 0.3s ease;
+      transition-delay: var(--delay, 0ms), 0ms, 0ms;
+    }
+
+    /* Spotlight global — luz ambiente discreta que acompanha o cursor */
+    #cursor-spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s var(--ease-out);
+      background: radial-gradient(
+        320px circle at var(--sx, 50vw) var(--sy, 40vh),
+        rgba(245, 158, 11, 0.055),
+        transparent 68%
+      );
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #cursor-spotlight.is-active { opacity: 1; }
+    }
+
+    /* Spotlight local nos cards (padrão Spotlight Card da 21st.dev, em versão sóbria) */
+    .service-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(
+        240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(245, 158, 11, 0.07),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.35s var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .service-card:hover::after { opacity: 1; }
+    }
+
+    /* Ponte: feixe percorre o arco em ciclo contínuo e discreto */
+    @keyframes bridgePulse {
+      0%   { stroke-dashoffset: 680; opacity: 0.16; }
+      50%  { opacity: 0.8; }
+      100% { stroke-dashoffset: 0; opacity: 0.16; }
+    }
+
+    .bridge-beam {
+      stroke-dasharray: 150 530;
+      animation: bridgePulse 7s linear infinite;
+    }
+
+    .status-dot { animation: none; }
+
+    /* Marquee: uma faixa, palavras que já existem no texto da marca */
+    .marquee {
+      overflow: hidden;
+      background: rgba(17, 19, 25, 0.55);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      padding: 1.1rem 2.5rem;
+    }
+
+    .marquee-item {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #858B94;
+      white-space: nowrap;
+    }
+
+    .marquee-sep { color: var(--accent); opacity: 0.55; }
+
+    @keyframes marqueeScroll {
+      to { transform: translate3d(-50%, 0, 0); }
+    }
+
+    /* Tabela comparativa: as linhas entram em cascade */
+    .compare-table .compare-row {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition:
+        opacity 0.5s var(--ease-out),
+        transform 0.6s var(--ease-out);
+      transition-delay: var(--rd, 0ms);
+    }
+
+    .compare-table.is-visible .compare-row {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Drawer mobile: sobe alguns pixels ao abrir */
+    @keyframes drawerItem {
+      from { opacity: 0; transform: translate3d(0, -8px, 0); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    #mobile-menu.is-open .mobile-link {
+      animation: drawerItem 0.35s var(--ease-out) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal, .hero-word {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .hero-accent::after { transform: scaleX(1) !important; transition: none !important; }
+      .bridge-beam, .marquee-track { animation: none !important; }
+      .service-card, .btn-amber, .nav-glass { transition: none !important; transform: none !important; }
+      .compare-table .compare-row { opacity: 1 !important; transform: none !important; transition: none !important; }
+      #mobile-menu.is-open .mobile-link { animation: none !important; }
+      #cursor-spotlight, .service-card::after { display: none !important; }
+    }
+  </style>
+</head>
+
+<body class="selection:bg-amberGlow selection:text-obsidian">
+  <!-- Textura sutil editorial -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- Spotlight ambiente (decorativo, segue o cursor via rAF) -->
+  <div id="cursor-spotlight" aria-hidden="true"></div>
+
+  <!-- Linha de Progresso Contínua no Topo da Tela -->
+  <div class="fixed top-0 left-0 right-0 h-[2px] z-50 bg-white/5 pointer-events-none">
+    <div id="bridge-scroll-progress" class="h-full bg-gradient-to-r from-amber-600 via-amberGlow to-amberBright origin-left scale-x-0 transition-transform duration-75 ease-out"></div>
+  </div>
+
+  <!-- 1. NAVEGAÇÃO -->
+  <header id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-40">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+      <!-- Marca: Agência Lampago -->
+      <a href="#topo" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-surface border border-white/10 flex items-center justify-center group-hover:border-amberGlow/50 transition-colors">
+          <svg class="w-5 h-5 text-amberGlow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17C6.5 10.5 17.5 10.5 21 17" />
+            <path d="M12 6V11" />
+            <circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold tracking-[0.14em] text-sm sm:text-base text-offwhite">Agência Lampago</span>
+          <span class="text-[10px] tracking-[0.18em] uppercase text-muted -mt-0.5">Uma Agência Relacional</span>
+        </div>
+      </a>
+
+      <!-- Links de Seção -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm text-muted">
+        <a href="#manifesto" class="hover:text-offwhite transition-colors py-2">Manifesto</a>
+        <a href="#servicos" class="hover:text-offwhite transition-colors py-2">Serviços</a>
+        <a href="#diagnostico" class="hover:text-offwhite transition-colors py-2">Diagnóstico</a>
+        <a href="#movimento" class="hover:text-offwhite transition-colors py-2">Movimento</a>
+        <a href="#presenca" class="hover:text-offwhite transition-colors py-2">Brasil &amp; Portugal</a>
+        <a href="#comparativo" class="hover:text-offwhite transition-colors py-2">Porque escolher a Lampago</a>
+      </nav>
+
+      <!-- Botão Contato + Menu Mobile -->
+      <div class="flex items-center gap-3">
+        <a
+          href="https://wa.me/5521936188867"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/10 hover:border-amberGlow/40 text-xs sm:text-sm font-medium text-offwhite transition-[background-color,border-color]"
+        >
+          <span class="w-2 h-2 rounded-full bg-amberGlow status-dot"></span>
+          <span>Fale com Thais</span>
+        </a>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="lg:hidden p-2.5 rounded-xl bg-surface border border-white/10 text-offwhite hover:border-amberGlow/40 focus:outline-none"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+        >
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-obsidian/95 border-b border-white/10 px-6 pt-3 pb-7">
+      <nav class="flex flex-col space-y-3 text-base text-muted">
+        <a href="#manifesto" class="mobile-link py-2 hover:text-offwhite border-b border-white/5">Manifesto</a>
+        <a href="#servicos" class="mobile-link py-2 hover:text-offwhite border-b border-white/5">Serviços</a>
+        <a href="#diagnostico" class="mobile-link py-2 hover:text-offwhite border-b border-white/5">Diagnóstico</a>
+        <a href="#movimento" class="mobile-link py-2 hover:text-offwhite border-b border-white/5">Movimento</a>
+        <a href="#presenca" class="mobile-link py-2 hover:text-offwhite border-b border-white/5">Brasil &amp; Portugal</a>
+        <a href="#comparativo" class="mobile-link py-2 hover:text-offwhite">Porque escolher a Lampago</a>
+        <a
+          href="https://wa.me/5521936188867"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-amber mt-3 py-3.5 px-5 rounded-xl text-center text-sm inline-flex items-center justify-center gap-2"
+        >
+          <span>Fale com Thais</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- 1. HERO SECTION -->
+    <section class="relative pt-32 pb-20 sm:pt-40 sm:pb-28 lg:pt-44 lg:pb-32 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-4xl">
+          <!-- Badge / Subtítulo -->
+          <div class="reveal inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface border border-white/10 mb-8" style="--delay: 50ms;">
+            <span class="w-1.5 h-1.5 rounded-full bg-amberGlow"></span>
+            <span class="text-xs font-medium tracking-[0.2em] uppercase text-amberBright">Uma Agência Relacional</span>
+          </div>
+
+          <!-- Título Principal (H1) exato — palavras com stagger por linha -->
+          <h1 class="hero-title font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-[4.2rem] leading-[1.08] text-offwhite mb-10">
+            <span class="hero-line"><span class="hero-word" style="--wd: 80ms;">Somos</span> <span class="hero-word" style="--wd: 125ms;">a</span> <span class="hero-word hero-accent" style="--wd: 170ms;">ponte</span> <span class="hero-word" style="--wd: 215ms;">para</span> <span class="hero-word" style="--wd: 260ms;">trazer</span></span>
+            <span class="hero-line"><span class="hero-word" style="--wd: 330ms;">significado,</span> <span class="hero-word" style="--wd: 375ms;">clareza</span> <span class="hero-word" style="--wd: 420ms;">e</span> <span class="hero-word" style="--wd: 465ms;">estrutura</span></span>
+            <span class="hero-line"><span class="hero-word" style="--wd: 540ms;">para</span> <span class="hero-word" style="--wd: 585ms;">sua</span> <span class="hero-word" style="--wd: 630ms;">marca.</span></span>
+          </h1>
+
+          <!-- CTA Principal exato -->
+          <div class="reveal flex flex-wrap items-center gap-4" style="--delay: 240ms;">
+            <a href="#diagnostico" class="btn-amber px-8 py-4 rounded-2xl text-xs sm:text-sm tracking-[0.08em] uppercase inline-flex items-center justify-center gap-3">
+              <span>QUERO ATRAVESSAR A PONTE</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Metáfora Visual da Ponte (Arco Luminoso em SVG) -->
+        <div class="reveal mt-16 sm:mt-20 pt-6" style="--delay: 340ms;">
+          <div class="relative rounded-3xl bg-surface/80 border border-white/[0.08] p-6 sm:p-10 overflow-hidden">
+            <svg id="hero-bridge-svg" class="w-full h-28 sm:h-36 overflow-visible" viewBox="0 0 800 130" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="bridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3F3F46" stop-opacity="0.25" />
+                  <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#FBBF24" stop-opacity="1" />
+                </linearGradient>
+              </defs>
+              <!-- Linha base -->
+              <line x1="20" y1="108" x2="780" y2="108" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="4 4" />
+              <!-- Pilares estruturais -->
+              <line x1="200" y1="62" x2="200" y2="108" stroke="rgba(245,158,11,0.2)" stroke-width="1" />
+              <line x1="400" y1="44" x2="400" y2="108" stroke="rgba(245,158,11,0.35)" stroke-width="1.2" />
+              <line x1="600" y1="62" x2="600" y2="108" stroke="rgba(245,158,11,0.2)" stroke-width="1" />
+              <!-- Arco base -->
+              <path d="M 20 108 Q 400 -18 780 108" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" fill="none" />
+              <!-- Feixe luminoso percorrendo a ponte -->
+              <path class="bridge-beam" d="M 20 108 Q 400 -18 780 108" stroke="url(#bridgeGrad)" stroke-width="2.5" stroke-linecap="round" fill="none" />
+              <!-- Pontos de ancoragem -->
+              <circle cx="20" cy="108" r="4" fill="#52525B" />
+              <circle cx="400" cy="45" r="4" fill="#F59E0B" />
+              <circle cx="780" cy="108" r="5" fill="#FBBF24" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.1 MARQUEE — palavras da própria marca, movimento contínuo e discreto -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span class="marquee-item">Uma Agência Relacional</span><span class="marquee-sep">·</span>
+          <span class="marquee-item">Significado</span><span class="marquee-sep">·</span>
+          <span class="marquee-item">Clareza</span><span class="marquee-sep">·</span>
+          <span class="marquee-item">Estrutura</span><span class="marquee-sep">·</span>
+        </div>
+        <div class="marquee-group">
+          <span class="marquee-item">Uma Agência Relacional</span><span class="marquee-sep">·</span>
+          <span class="marquee-item">Significado</span><span class="marquee-sep">·</span>
+          <span class="marquee-item">Clareza</span><span class="marquee-sep">·</span>
+          <span class="marquee-item">Estrutura</span><span class="marquee-sep">·</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MANIFESTO (Frases exatas em destaque) -->
+    <section id="manifesto" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card 01 -->
+          <article class="reveal rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/35 p-8 sm:p-10 flex flex-col justify-between min-h-[210px] transition-colors" style="--delay: 60ms;">
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">01</span>
+              <span class="w-8 h-8 rounded-full bg-white/[0.04] flex items-center justify-center text-amberGlow/80">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
+              </span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-offwhite leading-snug">
+              Não prometemos viralização em 7 dias
+            </h2>
+          </article>
+
+          <!-- Card 02 -->
+          <article class="reveal rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/35 p-8 sm:p-10 flex flex-col justify-between min-h-[210px] md:translate-y-6 transition-colors" style="--delay: 140ms;">
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">02</span>
+              <span class="w-8 h-8 rounded-full bg-white/[0.04] flex items-center justify-center text-amberGlow/80">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-offwhite leading-snug">
+              Aqui não temos fórmula secreta
+            </h2>
+          </article>
+
+          <!-- Card 03 -->
+          <article class="reveal rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/35 p-8 sm:p-10 flex flex-col justify-between min-h-[210px] transition-colors" style="--delay: 220ms;">
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">03</span>
+              <span class="w-8 h-8 rounded-full bg-white/[0.04] flex items-center justify-center text-amberGlow/80">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-offwhite leading-snug">
+              Não fazemos tarefas, resolvemos problemas
+            </h2>
+          </article>
+
+          <!-- Card 04 -->
+          <article class="reveal rounded-3xl bg-gradient-to-br from-surfaceLight to-surface border border-amberGlow/30 p-8 sm:p-10 flex flex-col justify-between min-h-[210px] md:translate-y-6 transition-colors" style="--delay: 300ms;">
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs text-amberBright tracking-widest">04</span>
+              <span class="w-8 h-8 rounded-full bg-amberGlow/15 flex items-center justify-center text-amberBright">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-offwhite leading-snug">
+              Não somos fornecedores, somos facilitadores
+            </h2>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SERVIÇOS (Lista exata dos 9 serviços originais com numeração editorial 01 a 09) -->
+    <section id="servicos" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="mb-14 reveal">
+          <span class="text-xs font-medium tracking-[0.22em] uppercase text-amberGlow block mb-3">Agência Lampago</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-offwhite">
+            Serviços
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- 01. Comercial -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 40ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">01</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Comercial</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 02. Posicionamento -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 80ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">02</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke-width="1.8"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Posicionamento</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 03. Direcionamento -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 120ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">03</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="12 2 19 21 12 17 5 21 12 2" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Direcionamento</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 04. Produção Audio Visual -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 160ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">04</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2" stroke-width="1.8"/><path d="M16 10l6-3v10l-6-3" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Produção Audio Visual</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 05. Marketing Digital -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 200ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">05</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><path d="M2 12h20M12 3a14 14 0 010 18M12 3a14 14 0 000 18" stroke-width="1.6"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Marketing Digital</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 06. Gestão de Mídias -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 240ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">06</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="1.8"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Gestão de Mídias</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 07. Design Inteligente -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 280ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">07</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 19l7-7 3 3-7 7-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Design Inteligente</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 08. Tráfego Pago -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 320ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">08</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Tráfego Pago</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+
+          <!-- 09. Estratégia de Marca -->
+          <a href="#diagnostico" class="service-card reveal rounded-3xl p-8 flex flex-col justify-between min-h-[175px] group" style="--delay: 360ms;">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-amberGlow tracking-widest">09</span>
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] group-hover:bg-amberGlow/15 flex items-center justify-center text-muted group-hover:text-amberBright transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="flex items-end justify-between mt-8">
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-offwhite group-hover:text-amberBright transition-colors">Estratégia de Marca</h3>
+              <span class="text-muted group-hover:text-amberBright group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DIAGNÓSTICO (Texto exato + CTA exato) -->
+    <section id="diagnostico" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="reveal rounded-[2rem] bg-gradient-to-b from-surfaceLight to-surface border border-white/10 p-8 sm:p-14 lg:p-16 relative overflow-hidden text-center">
+          <div class="relative z-10 max-w-3xl mx-auto">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amberGlow/10 border border-amberGlow/25 text-xs font-medium tracking-[0.2em] uppercase text-amberBright mb-7">
+              Agência Lampago
+            </span>
+
+            <!-- Texto principal exato -->
+            <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-offwhite leading-snug mb-10">
+              Faça um diagnostico conosco para entendermos o que sua empresa precisa! Sem promessas milagrosas. Aqui vamos te direcionar ao serviço que você realmente precisa.
+            </h2>
+
+            <!-- Botão CTA exato -->
+            <a
+              href="https://wa.me/5521936188867"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-amber px-9 py-4 rounded-2xl text-xs sm:text-sm tracking-[0.08em] uppercase inline-flex items-center justify-center gap-3"
+            >
+              <span>COMEÇAR AGORA</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ECOSSISTEMA / MOVIMENTO (Textos exatos) -->
+    <section id="movimento" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-3xl mb-14 reveal">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-offwhite leading-tight">
+            Estamos construindo um movimento. Nos acompanhe nessa jornada!
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Card 1 -->
+          <a
+            href="https://instagram.com/agencia.lampago"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reveal group rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/45 p-8 flex flex-col justify-between min-h-[260px] transition-[border-color]"
+            style="--delay: 60ms;"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-8">
+                <span class="font-mono text-sm text-amberBright">@agencia.lampago</span>
+                <div class="w-10 h-10 rounded-2xl bg-white/[0.04] group-hover:bg-amberGlow group-hover:text-obsidian flex items-center justify-center text-offwhite transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                </div>
+              </div>
+              <p class="font-display font-semibold text-lg sm:text-xl text-offwhite leading-relaxed">
+                Aqui você acompanha nossos bastidores e conteúdos do dia a dia!
+              </p>
+            </div>
+            <div class="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono uppercase tracking-wider text-muted group-hover:text-amberBright transition-colors">
+              <span>INSTAGRAM</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- Card 2 -->
+          <a
+            href="https://open.spotify.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reveal group rounded-3xl bg-gradient-to-b from-surfaceLight to-surface border border-amberGlow/30 hover:border-amberGlow/60 p-8 flex flex-col justify-between min-h-[260px] transition-[border-color]"
+            style="--delay: 140ms;"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-8">
+                <span class="font-display font-bold text-lg text-amberBright tracking-wide">lampaguejando</span>
+                <div class="w-10 h-10 rounded-2xl bg-amberGlow/15 group-hover:bg-amberGlow group-hover:text-obsidian flex items-center justify-center text-amberBright transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+                </div>
+              </div>
+              <p class="font-display font-semibold text-lg sm:text-xl text-offwhite leading-relaxed">
+                Aprenda mais com empresários que já estão no campo de batalha com nosso PODCAST.
+              </p>
+            </div>
+            <div class="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono uppercase tracking-wider text-amberBright">
+              <span>SPOTIFY</span>
+              <span>↗</span>
+            </div>
+          </a>
+
+          <!-- Card 3 -->
+          <a
+            href="https://instagram.com/agencia.lampago"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reveal group rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/45 p-8 flex flex-col justify-between min-h-[260px] transition-[border-color]"
+            style="--delay: 220ms;"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-8">
+                <span class="font-mono text-sm text-amberBright">@agencia.lampago</span>
+                <div class="w-10 h-10 rounded-2xl bg-white/[0.04] group-hover:bg-amberGlow group-hover:text-obsidian flex items-center justify-center text-offwhite transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <p class="font-display font-semibold text-lg sm:text-xl text-offwhite leading-relaxed">
+                Cortes direcionados e preparados para te fazer crescer.
+              </p>
+            </div>
+            <div class="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono uppercase tracking-wider text-muted group-hover:text-amberBright transition-colors">
+              <span>YOUTUBE</span>
+              <span>↗</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PRESENÇA GEOGRÁFICA (Textos exatos) -->
+    <section id="presenca" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-3xl mb-14 reveal">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-offwhite leading-tight">
+            Estamos rompendo barreiras e alcançando novos lugares!
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <!-- Card Brasil -->
+          <div class="reveal rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/35 p-8 sm:p-10 flex flex-col justify-between transition-colors" style="--delay: 60ms;">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center font-mono text-[11px] tracking-widest text-amberBright" aria-hidden="true">BR</span>
+              <h3 class="font-display font-bold text-2xl text-offwhite">Brasil</h3>
+            </div>
+            <p class="text-muted text-base sm:text-lg leading-relaxed">
+              Atuamos em todo o Brasil, aplicando nossa experiência para ajudar você a superar barreiras com direcionamento claro, estratégia e foco em resultados.
+            </p>
+          </div>
+
+          <!-- Card Portugal -->
+          <div class="reveal rounded-3xl bg-surface border border-white/[0.08] hover:border-amberGlow/35 p-8 sm:p-10 flex flex-col justify-between transition-colors" style="--delay: 160ms;">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center font-mono text-[11px] tracking-widest text-amberBright" aria-hidden="true">PT</span>
+              <h3 class="font-display font-bold text-2xl text-offwhite">Portugal</h3>
+            </div>
+            <p class="text-muted text-base sm:text-lg leading-relaxed">
+              Em Portugal, levamos a mesma experiência e metodologia para apoiar você na superação de desafios, com estratégia, clareza e foco no crescimento do seu negócio.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. COMPARATIVO ("Porque escolher a Lampago") -->
+    <section id="comparativo" class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-offwhite leading-tight">
+            Porque escolher a Lampago
+          </h2>
+        </div>
+
+        <!-- Tabela Comparativa Escaneável -->
+        <div class="reveal compare-table rounded-3xl bg-surface border border-white/10 overflow-hidden">
+          <!-- Cabeçalhos exatos -->
+          <div class="grid grid-cols-12 bg-surfaceLight border-b border-white/10 px-5 sm:px-8 py-5 text-xs sm:text-sm font-display font-bold">
+            <div class="col-span-6 text-offwhite uppercase tracking-wider flex items-center">
+              Benefícios
+            </div>
+            <div class="col-span-3 text-center text-muted">
+              Outras agências
+            </div>
+            <div class="col-span-3 text-center text-amberBright flex items-center justify-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amberGlow hidden sm:inline-block"></span>
+              <span>Agência Lampago</span>
+            </div>
+          </div>
+
+          <!-- Os 10 itens exatos -->
+          <div class="divide-y divide-white/[0.06] text-sm sm:text-base">
+            <!-- 1 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Atendimento imediato</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 2 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Experiências comprovadas com clientes</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Entrega rápida em projetos</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 4 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Atuamos em 12 esferas do comércio</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 5 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Equipe treinada e engajada</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 6 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Experiência com mais de 10 estados</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 7 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Atualizados diariamente sobre o digital</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 8 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Produtos fiéis de conteúdo</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 9 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Somos realistas, sem letras miúdas</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- 10 -->
+            <div class="compare-row grid grid-cols-12 items-center px-5 sm:px-8 py-4 hover:bg-white/[0.02] transition-colors">
+              <div class="col-span-6 font-medium text-offwhite pr-2">Domínio comprovado de nichos de varejo</div>
+              <div class="col-span-3 flex justify-center text-white/30" role="img" aria-label="Não">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div class="col-span-3 flex justify-center text-amberBright" role="img" aria-label="Sim">
+                <span class="w-7 h-7 rounded-full bg-amberGlow/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FECHAMENTO E CHAMADA FINAL (Textos exatos) -->
+    <section class="py-20 sm:py-28 border-t border-white/[0.06]">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 text-center reveal">
+        <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-offwhite leading-tight mb-9 max-w-3xl mx-auto">
+          Potencialize seus resultados através do Marketing digital
+        </h2>
+
+        <a
+          href="https://wa.me/5521936188867"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-amber px-8 py-4 rounded-2xl text-sm sm:text-base inline-flex items-center justify-center gap-3"
+        >
+          <span>Fale com Thais</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ (Textos exatos) -->
+  <footer class="border-t border-white/10 bg-[#060709] pt-16 pb-12">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.07]">
+        <!-- Coluna Marca -->
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-surface border border-white/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-amberGlow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17C6.5 10.5 17.5 10.5 21 17" />
+                <path d="M12 6V11" />
+                <circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-display font-bold tracking-[0.14em] text-base text-offwhite block">Agência Lampago</span>
+              <span class="text-xs text-muted">Uma Agência Relacional</span>
+            </div>
+          </div>
+          <p class="text-sm text-muted max-w-sm leading-relaxed">
+            Somos a ponte para trazer significado, clareza e estrutura para sua marca.
+          </p>
+        </div>
+
+        <!-- Coluna Canais -->
+        <div class="md:col-span-3">
+          <div class="flex flex-col space-y-3 text-xs font-mono tracking-[0.18em]">
+            <a href="https://instagram.com/agencia.lampago" target="_blank" rel="noopener noreferrer" class="text-offwhite hover:text-amberBright transition-colors inline-flex items-center gap-2">
+              <span>INSTAGRAM</span>
+              <span>↗</span>
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="text-offwhite hover:text-amberBright transition-colors inline-flex items-center gap-2">
+              <span>YOUTUBE</span>
+              <span>↗</span>
+            </a>
+            <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="text-offwhite hover:text-amberBright transition-colors inline-flex items-center gap-2">
+              <span>SPOTIFY</span>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Coluna Contato -->
+        <div class="md:col-span-4 space-y-3 text-sm">
+          <div>
+            <a
+              href="https://wa.me/5521936188867"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-amberBright font-medium hover:underline inline-flex items-center gap-1.5"
+            >
+              <span>Fale com Thais</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+          <div>
+            <a href="mailto:contato@agencialampago.com.br" class="text-offwhite hover:text-amberBright transition-colors break-all">
+              contato@agencialampago.com.br
+            </a>
+          </div>
+
+          <div>
+            <a
+              href="https://wa.me/5521936188867"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-muted hover:text-amberBright transition-colors"
+            >
+              Suporte: 55 21 93618-8867
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+        <p>© <span id="current-year"></span> Agência Lampago</p>
+        <p class="text-white/60">Uma Agência Relacional</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BOTÃO FLUTUANTE WHATSAPP -->
+  <a
+    href="https://wa.me/5521936188867"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Fale com Thais"
+    class="fixed bottom-5 right-5 z-40 group flex items-center gap-3 pl-4 pr-3 py-3 rounded-2xl bg-surfaceLight/95 backdrop-blur-md border border-amberGlow/35 hover:border-amberGlow shadow-2xl transition-[border-color,transform] hover:-translate-y-0.5"
+  >
+    <span class="text-xs font-display font-semibold text-offwhite">Fale com Thais</span>
+    <div class="w-10 h-10 rounded-xl bg-amberGlow text-obsidian flex items-center justify-center shrink-0">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.188-1.359a9.927 9.927 0 004.843 1.258h.004c5.515 0 9.968-4.453 9.968-9.969A9.93 9.93 0 0019.08 4.92 9.903 9.903 0 0012.031 2zm5.822 14.289c-.246.693-1.43 1.326-1.984 1.408-.508.076-1.15.108-1.857-.117-.428-.136-.977-.318-1.68-.621-2.956-1.276-4.886-4.253-5.033-4.45-.147-.196-1.201-1.598-1.201-3.048 0-1.45.76-2.163 1.03-2.458.27-.295.589-.369.785-.369.196 0 .393.002.564.01.181.009.424-.069.663.506.246.59.835 2.038.909 2.186.074.147.123.319.025.515-.098.197-.147.319-.295.491-.147.172-.31.384-.442.516-.147.147-.301.307-.129.602.172.295.764 1.261 1.641 2.043 1.128 1.006 2.079 1.318 2.374 1.465.295.147.467.123.639-.074.172-.196.737-.86.933-1.155.197-.295.393-.246.663-.147.27.098 1.719.811 2.014.958.295.148.491.221.564.344.074.123.074.713-.172 1.406z"/>
+      </svg>
+    </div>
+  </a>
+
+  <!-- JAVASCRIPT DE MOTION E MICROINTERAÇÕES -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const yearEl = document.getElementById('current-year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      // 1. Hero — stagger das palavras (orquestração, uma entrada só)
+      const heroTitle = document.querySelector('.hero-title');
+      if (heroTitle) {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => heroTitle.classList.add('is-ready'))
+        );
+      }
+
+      // 2. Scroll reveal com stagger via --delay
+      const revealElements = document.querySelectorAll('.reveal');
+      if (!reduce && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        );
+        revealElements.forEach((el) => revealObserver.observe(el));
+      } else {
+        revealElements.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 3. Tabela comparativa — cascade das linhas
+      const compareTable = document.querySelector('.compare-table');
+      if (compareTable) {
+        compareTable.querySelectorAll('.compare-row').forEach((row, i) => {
+          row.style.setProperty('--rd', `${60 + i * 45}ms`);
+        });
+      }
+
+      // 4. Navbar + linha de progresso + parallax (um único rAF)
+      const navbar = document.getElementById('navbar');
+      const progressBar = document.getElementById('bridge-scroll-progress');
+      const heroBridgeSvg = document.getElementById('hero-bridge-svg');
+      let ticking = false;
+
+      const updateOnScroll = () => {
+        const y = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(Math.max(y / docHeight, 0), 1) : 0;
+
+        if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+
+        // Navbar sticky: nunca some, apenas ganha densidade ao rolar
+        if (navbar) navbar.classList.toggle('nav-scrolled', y > 24);
+
+        if (!reduce && heroBridgeSvg && y < 900) {
+          heroBridgeSvg.style.transform = `translate3d(0, ${y * 0.03}px, 0)`;
+        }
+
+        ticking = false;
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            requestAnimationFrame(updateOnScroll);
+            ticking = true;
+          }
+        },
+        { passive: true }
+      );
+      updateOnScroll();
+
+      // 5. Menu mobile — sobe alguns pixels ao abrir
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+
+      const toggleMobileMenu = (forceClose = false) => {
+        const nextState = forceClose ? false : mobileMenu.classList.contains('hidden');
+
+        mobileMenu.classList.toggle('hidden', !nextState);
+        mobileMenu.classList.toggle('is-open', nextState);
+        iconOpen.classList.toggle('hidden', nextState);
+        iconClose.classList.toggle('hidden', !nextState);
+        mobileBtn.setAttribute('aria-expanded', String(nextState));
+
+        if (nextState && !reduce) {
+          mobileMenu.querySelectorAll('.mobile-link').forEach((link, i) => {
+            link.style.animationDelay = `${40 + i * 45}ms`;
+          });
+        }
+      };
+
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => toggleMobileMenu());
+        document.querySelectorAll('.mobile-link').forEach((link) => {
+          link.addEventListener('click', () => toggleMobileMenu(true));
+        });
+      }
+
+      // 6. Botões magnéticos — seguem o cursor com inércia (lerp via rAF)
+      if (!reduce && finePointer) {
+        document.querySelectorAll('.btn-amber').forEach((btn) => {
+          let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+
+          const frame = () => {
+            cx = lerp(cx, tx, 0.16);
+            cy = lerp(cy, ty, 0.16);
+            btn.style.setProperty('--mx', `${cx.toFixed(2)}px`);
+            btn.style.setProperty('--my', `${cy.toFixed(2)}px`);
+
+            if (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) {
+              raf = requestAnimationFrame(frame);
+            } else {
+              raf = 0;
+            }
+          };
+
+          const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+          btn.addEventListener('pointermove', (e) => {
+            const r = btn.getBoundingClientRect();
+            if (!r.width || !r.height) return; // botões ocultos no drawer
+            tx = ((e.clientX - r.left) / r.width - 0.5) * 12;
+            ty = ((e.clientY - r.top) / r.height - 0.5) * 8;
+            kick();
+          });
+
+          btn.addEventListener('pointerleave', () => {
+            tx = 0;
+            ty = 0;
+            kick();
+          });
+        });
+
+        // 7. Cards de serviço — tilt 3D suave, interrompível
+        document.querySelectorAll('.service-card').forEach((card) => {
+          let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+
+          const frame = () => {
+            cx = lerp(cx, tx, 0.14);
+            cy = lerp(cy, ty, 0.14);
+            card.style.setProperty('--rx', `${cy.toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${cx.toFixed(2)}deg`);
+
+            if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02) {
+              raf = requestAnimationFrame(frame);
+            } else {
+              raf = 0;
+            }
+          };
+
+          const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+          card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            tx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+            ty = -((e.clientY - r.top) / r.height - 0.5) * 8;
+            // spotlight local segue o cursor dentro do card
+            card.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
+            kick();
+          });
+
+          card.addEventListener('pointerleave', () => {
+            tx = 0;
+            ty = 0;
+            card.style.setProperty('--mouse-x', '50%');
+            card.style.setProperty('--mouse-y', '50%');
+            kick();
+          });
+        });
+
+        // 8. Spotlight ambiente — luz global suave, lerp via rAF (sem ouvir scroll)
+        const spot = document.getElementById('cursor-spotlight');
+        if (spot) {
+          let tx = window.innerWidth / 2;
+          let ty = window.innerHeight * 0.35;
+          let cx = tx, cy = ty, raf = 0;
+
+          const frame = () => {
+            cx = lerp(cx, tx, 0.14);
+            cy = lerp(cy, ty, 0.14);
+            spot.style.setProperty('--sx', `${cx.toFixed(1)}px`);
+            spot.style.setProperty('--sy', `${cy.toFixed(1)}px`);
+
+            if (Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) {
+              raf = requestAnimationFrame(frame);
+            } else {
+              raf = 0;
+            }
+          };
+
+          const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+          window.addEventListener('pointermove', (e) => {
+            tx = e.clientX;
+            ty = e.clientY;
+            spot.classList.add('is-active');
+            kick();
+          }, { passive: true });
+
+          document.addEventListener('pointerleave', () => spot.classList.remove('is-active'));
+        }
+      }
+    });
+  </script>
+</body>
+</html>
